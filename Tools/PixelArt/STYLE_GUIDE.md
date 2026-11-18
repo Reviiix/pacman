@@ -2,7 +2,8 @@
 
 An early-1980s arcade cabinet screen in blue. Solid cobalt bars, bevelled from the top-left with an ice edge, an azure band
 and a navy shade, sit on a calm near-black night. Small white-core pellets glow azure, and the score bar is ice and white.
-A green rolling ball collects the pellets while four balls, pink, orange, red and light red, chase it. Every sprite is drawn
+A green rolling ball collects the pellets while two balls, pink and orange, chase it (red and light red balls are drawn too,
+for levels that use them). Every sprite is drawn
 like a hardware sprite: no outlines and at most three colours per ball. Every shape and colour is original.
 
 This guide describes the art and how it is wired into Unity. The source of truth is `art.txt`; everything else is generated
@@ -156,6 +157,8 @@ Run `sh tools/regenerate.sh`, then open `contact_sheet.png` to see all 47 number
 
 Every enemy is a 14 px ball of the same build as the player's, in its own colour, with a darker band. Each has side, up and down strips, all 4 frames at 0.15 s, mirrored for Left like the player.
 
+The LEON level uses Chase and CutOff only; the Scared and Random balls and prefabs stay available.
+
 | Behaviour (code) | Files | Body | Band |
 |---|---|---|---|
 | **Chase**: heads straight for the player | `enemy_chase.png`, `_up`, `_down` | `I` pink | `Z` deep pink |
@@ -283,8 +286,8 @@ moves an unrounded logical position and draws the character at it rounded to who
   `Assets/Prefabs/FX/FX_SugarBurst` and `FX_PointsPopup`, and the existing
   `Pellet` and `BonusPickUp` (all level pellets are instances).
 - **Image colours:** every art Image is white (no tint).
-- **Debug targets:** `SeekerEnemyTarget` (Chase, `#ff5cc8`), `CutOffEnemyTarget` (`#ff8a1f`) and `ScaredEnemyTarget`
-  (`#ff3b3b`) use `debug_target` tinted with their enemy's colour. Random has no target.
+- **Debug targets:** `SeekerEnemyTarget` (Chase, `#ff5cc8`) and `CutOffEnemyTarget` (`#ff8a1f`) use `debug_target` tinted
+  with their enemy's colour. A Scared enemy, if added back, needs its own (`#ff3b3b`); Random has no target.
 - **`MazeSkin`** (`Assets/Art/MazeSkin.asset`): layout `Blob47`, `wallTiles` = `walls_0` … `walls_46` in order (use the
   **Fill Wall Tiles From Sheet** context menu after changing `walls.png`), `wallTint` white, `corridorColor` transparent,
   `treatOutsideAsWall` true. `GridManager` applies it at start-up; its **Apply Maze Skin** context menu previews it in edit
