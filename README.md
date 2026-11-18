@@ -3,6 +3,7 @@ A recreation of the original pacman arcade game made with Unity.
 
 Grid System
 The grid system generates works in the editor to generate a grid layout for you to create levels with. Grid items can either be blank or walls.
+The level, Assets/Prefabs/Levels/LEON.prefab, is 31x16 cells whose walls spell LEON; Tools/PixelArt/maps/leon-map.txt is a text copy of it.
 
 Movement System
 MovementManager moves the player and enemies every frame. Each MovingObject advances an unrounded logical position a fixed number of tiles per second and draws the character on the nearest whole art pixel.
@@ -26,7 +27,7 @@ A type singleton abstract class. Inheritors will follow the singleton pattern.
 The game is built for WebGL to run inside the portfolio site's player (an iframe whose shape changes with the page and full screen).
 - Template: Assets/WebGLTemplates/Portfolio fills the frame, shows a loading percentage and loads nothing from other sites (the site's Content-Security-Policy blocks that). Player Settings select it.
 - Settings: Brotli compression, no decompression fallback, data caching on, explicitly thrown exceptions only, engine code stripping and Medium managed stripping, hardware statistics off.
-- Fit: PixelPerfectCanvasScaler keeps whole-number scales for crisp pixels and shrinks to fit exactly when the frame is smaller than 288x392, so the whole maze is always visible. On touch screens the D-pad keeps a strip clear below the game (unless it fits beside it, as in landscape): the scalers fit the game above the strip and raise GRP_Playfield and GRP_HUD to sit centred there. In a short frame this can drop the game a whole scale step.
+- Fit: PixelPerfectCanvasScaler keeps whole-number scales for crisp pixels and shrinks to fit exactly when the frame is smaller than 512x288, so the whole maze is always visible. The game is 16:9 (3x on a 1920x1080 screen), so the portfolio's player should use a 16 / 9 frame. On touch screens the D-pad is drawn faintly over the bottom-right of the game.
 - Controls: arrow keys or WASD, swipe or the on-screen D-pad (bottom-right, shown only on touch screens) on phones and tablets, P to pause, M or the speaker button in the HUD's top-right to mute (never Esc, which the site uses to leave the game). The game also pauses when it loses focus, and the game-complete and game-over dialogs restart the level.
 - Sound: browsers only let audio play after a click, tap or key press in the game's page, so the start jingle waits for that (and is skipped after four seconds) and earlier effects are silent.
 - Build: File > Build Profiles > Web, scene Assets/Scenes/Pacman.unity, output Builds/WebGL (ignored by git). Copy index.html and Build/ into the site's public/games/pac-man/ folder.
