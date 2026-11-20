@@ -9,6 +9,7 @@ MovementManager moves the player and enemies every frame. Each MovingObject adva
 
 Game over
 Each enemy has a small trigger collider (EnemyContact); when one touches the player the game ends with a GAME OVER, tap to retry dialog, which reloads the level.
+Eating the last pellet shows the game-complete dialog: WELL DONE!, a job message and a jobs@leonmichaelhiggin.co.uk link (LinkButton, which opens a mailto:). UI_GameOverDialog is a variant of it that hides the message group (GRP_HireMe).
 
 Visuals
 The pixel-art presentation (integer canvas scaling, autotiled walls, sprite flipbooks, pickup effects, CRT overlays and the stepped fade from black when a level starts) lives in Assets/Scripts/Visuals. The art source, toolchain and style guide are in Tools/PixelArt.
@@ -27,6 +28,6 @@ The game is built for WebGL to run inside the portfolio site's player (an iframe
 - Template: Assets/WebGLTemplates/Portfolio fills the frame, shows a loading percentage and loads nothing from other sites (the site's Content-Security-Policy blocks that). Player Settings select it.
 - Settings: Brotli compression, no decompression fallback, data caching on, explicitly thrown exceptions only, engine code stripping and Medium managed stripping, hardware statistics off.
 - Fit: PixelPerfectCanvasScaler keeps whole-number scales for crisp pixels and shrinks to fit exactly when the frame is smaller than 288x392, so the whole maze is always visible. On touch screens the D-pad keeps a strip clear below the game (unless it fits beside it, as in landscape): the scalers fit the game above the strip and raise GRP_Playfield and GRP_HUD to sit centred there. In a short frame this can drop the game a whole scale step.
-- Controls: arrow keys or WASD, swipe or the on-screen D-pad (bottom-right, shown only on touch screens) on phones and tablets, P to pause, M or the speaker button in the HUD's top-right to mute (never Esc, which the site uses to leave the game). The game also pauses when it loses focus, and the game-complete and game-over dialogs restart the level.
+- Controls: arrow keys or WASD, swipe or the on-screen D-pad (bottom-right, shown only on touch screens) on phones and tablets, P to pause, M or the speaker button in the HUD's top-right to mute (never Esc, which the site uses to leave the game). The game also pauses when it loses focus, and the game-complete and game-over dialogs restart the level. The email link opens the visitor's mail app from the browser's own click or tap (OpenLink.jslib); if the site's iframe ever gets a sandbox attribute, it needs allow-popups or allow-top-navigation-to-custom-protocols for that to work.
 - Sound: browsers only let audio play after a click, tap or key press in the game's page, so the start jingle waits for that (and is skipped after four seconds) and earlier effects are silent.
 - Build: File > Build Profiles > Web, scene Assets/Scenes/Pacman.unity, output Builds/WebGL (ignored by git). Copy index.html and Build/ into the site's public/games/pac-man/ folder.
