@@ -3,7 +3,7 @@ A recreation of the original pacman arcade game made with Unity.
 
 Grid System
 The grid system generates works in the editor to generate a grid layout for you to create levels with. Grid items can either be blank or walls.
-The level, Assets/Prefabs/Levels/LEON.prefab, is 31x16 cells whose walls spell LEON; Tools/PixelArt/maps/leon-map.txt is a text copy of it. Two enemies patrol it: Chase (pink) heads for the player and CutOff (orange) aims ahead of them.
+The level, Assets/Prefabs/Levels/LEON.prefab, is 31x16 cells whose walls spell LEON; Tools/PixelArt/maps/leon-map.txt is a text copy of it (# wall, . pellet, P power pellet, B bonus). Two enemies patrol it: Chase (pink) heads for the player and CutOff (orange) aims ahead of them.
 
 Movement System
 MovementManager moves the player and enemies every frame. Each MovingObject advances an unrounded logical position a fixed number of tiles per second and draws the character on the nearest whole art pixel.
