@@ -776,6 +776,7 @@ MonoBehaviour:
     currentMovementDirection: 2
     targetDebug: {fileID: 1657686969}
     type: 1
+  enemyRespawnSeconds: 5
 --- !u!1 &659830174
 GameObject:
   m_ObjectHideFlags: 0
@@ -1995,6 +1996,7 @@ MonoBehaviour:
   soundEffects: {fileID: 1413933918}
   muteButton: {fileID: 4337288411760035442}
   touchDPad: {fileID: 6690758352999961042}
+  fadeFromBlack: {fileID: 0}
 --- !u!1 &1563316928
 GameObject:
   m_ObjectHideFlags: 0
@@ -2355,6 +2357,7 @@ Transform:
   - {fileID: 659830175}
   - {fileID: 1296566806}
   - {fileID: 1413933917}
+  - {fileID: 2136231933}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1859717653
@@ -2596,6 +2599,53 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 873772408712984727, guid: 81bebe8f8bdc5429783f1a25dfa07d05, type: 3}
   m_PrefabInstance: {fileID: 2012921262}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2136231932
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2136231933}
+  - component: {fileID: 2136231934}
+  m_Layer: 0
+  m_Name: PowerMode
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2136231933
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2136231932}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1823455456}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2136231934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2136231932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8094b134bf144faa97ae26e88276734, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PowerUps.PowerMode
+  durationSeconds: 5
+  warningSeconds: 1
+  warningFlashSeconds: 0.15
 --- !u!1 &3915972496809066030
 GameObject:
   m_ObjectHideFlags: 0
