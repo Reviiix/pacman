@@ -3,7 +3,7 @@ A recreation of the original pacman arcade game made with Unity.
 
 Grid System
 The grid system generates works in the editor to generate a grid layout for you to create levels with. Grid items can either be blank or walls.
-The level, Assets/Prefabs/Levels/LEON.prefab, is 31x16 cells whose walls spell LEON; Tools/PixelArt/maps/leon-map.txt is a text copy of it (# wall, . pellet, P power pellet, B bonus). Two enemies patrol it: Chase (pink) heads for the player and CutOff (orange) aims ahead of them.
+The level, Assets/Prefabs/Levels/LEON.prefab, is 31x16 cells whose walls spell LEON; Tools/PixelArt/maps/leon-map.txt is a text copy of it (# wall, . pellet, P power pellet, B bonus, 1 and 2 the two transport pad pairs). Two enemies patrol it: Chase (pink) heads for the player and CutOff (orange) aims ahead of them.
 
 Movement System
 MovementManager moves the player and enemies every frame. Each MovingObject advances an unrounded logical position a fixed number of tiles per second and draws the character on the nearest whole art pixel.
@@ -12,7 +12,7 @@ Game over
 Each enemy has a small trigger collider (EnemyContact); when one touches the player the game ends with a GAME OVER, tap to retry dialog, which reloads the level.
 
 Transport tiles
-A TransportPad prefab (or its TransportPad_Gold variant, for a second pair) placed as the first child of a grid tile turns that tile into a transport tile; set each pad's Partner to the other pad of its pair. At start-up ProjectInitializer links them (TransportLinks, plain C# in GridSystem.Transport.Logic) and hands the links to the player's movement: arriving on a pad's tile from another tile moves the player onto its partner's tile, still heading the same way. Enemies walk over pads. In ClassicPacMan the pair sits at the two ends of the side corridor, (1,10) and (15,10). The linking rules are unit tested in Assets/Tests/EditMode (Window > General > Test Runner, or `unity command test run --mode editor`).
+A TransportPad prefab (or its TransportPad_Gold variant, for a second pair) placed as the first child of a grid tile turns that tile into a transport tile; set each pad's Partner to the other pad of its pair. At start-up ProjectInitializer links them (TransportLinks, plain C# in GridSystem.Transport.Logic) and hands the links to the player's movement: arriving on a pad's tile from another tile moves the player onto its partner's tile, still heading the same way. Enemies walk over pads. In ClassicPacMan the pair sits at the two ends of the side corridor, (1,10) and (15,10). In LEON there are two pairs, one pad inside each letter: azure from the L (4,10) to the O (16,7), and gold from the E (10,5) to the N (26,9). The linking rules are unit tested in Assets/Tests/EditMode (Window > General > Test Runner, or `unity command test run --mode editor`).
 Power pellets
 The four corner pellets are power pellets (the PowerPellet prefab, a Pellet variant). Eating one starts PowerMode (in GRP_GameManagers) for 5 seconds: the player and enemies swap colours (each CharacterAnimator's powered frames) and an enemy that touches the player is defeated instead. A defeated enemy leaves the board and MovementManager brings it back on its start tile 5 seconds later. The looks flash for the last second, then return to normal. The durations are on PowerMode and MovementManager.
 
