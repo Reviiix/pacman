@@ -397,7 +397,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: jobs@leonmichaelhiggin.co.uk
+  m_text: EMAIL ADDRESS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 96d0eac1a7ae440018086da8a20d12be, type: 2}
   m_sharedMaterial: {fileID: 5203664679089885207, guid: 96d0eac1a7ae440018086da8a20d12be, type: 2}
@@ -979,6 +979,7 @@ MonoBehaviour:
   restartButton: {fileID: 4845273777582557496}
   restartPrompt: {fileID: 7909797853308860439}
   promptBlinkSeconds: 0.5
+  emailLink: {fileID: 4204623170430787047}
 --- !u!1 &7210540153818847005
 GameObject:
   m_ObjectHideFlags: 0
@@ -1084,7 +1085,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: jobs@leonmichaelhiggin.co.uk
+  m_text: EMAIL ADDRESS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 96d0eac1a7ae440018086da8a20d12be, type: 2}
   m_sharedMaterial: {fileID: 5203664679089885207, guid: 96d0eac1a7ae440018086da8a20d12be, type: 2}
@@ -1739,7 +1740,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 172e7ece6c92f4c9aade7efde6d226fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UserInterface.LinkButton
-  url: mailto:jobs@leonmichaelhiggin.co.uk
+  reversedLocalPart: sboj
+  reversedDomain: ku.oc.niggihleahcimnoel
+  addressLabels:
+  - {fileID: 8422363598547702527}
+  - {fileID: 7184571925834893858}
 --- !u!1 &8760687915919227741
 GameObject:
   m_ObjectHideFlags: 0
