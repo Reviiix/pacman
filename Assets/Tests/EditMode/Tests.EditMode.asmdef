@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "GridSystem.Transport.Logic",
-        "UserInterface.Logic"
+        "UserInterface.Logic",
+        "Visuals.Logic"
     ],
     "includePlatforms": [
         "Editor"
