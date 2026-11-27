@@ -27,14 +27,18 @@ namespace Core
         [SerializeField] private MuteButton muteButton;
         [SerializeField] private TouchDPad touchDPad;
         [SerializeField] private FadeFromBlack fadeFromBlack;
+        [SerializeField] [Tooltip("Lays the game out for the screen's shape (16:9 or tall) now and whenever the screen's size changes.")]
+        private ScreenLayoutController screenLayout;
         private bool gameOver;
 
         /// <summary>
-        /// Blacks out the screen to fade in from, initialises the game systems in dependency order (laying out the grid before characters snap onto it), then starts the presentation layer.
+        /// Blacks out the screen to fade in from, lays the game out for the screen's shape, initialises the game systems in dependency order (laying out the grid before characters snap onto it), then starts the presentation layer.
         /// </summary>
         private void Start()
         {
             if (fadeFromBlack != null) fadeFromBlack.Play();
+            if (touchDPad != null) touchDPad.Initialise();
+            if (screenLayout != null) screenLayout.Initialise();
             var pellets = FindObjectsByType<Pellet>(FindObjectsSortMode.None);
             GridManager.Instance.Initialise();
             Canvas.ForceUpdateCanvases();
@@ -49,7 +53,6 @@ namespace Core
             if (gameOverDialog != null) gameOverDialog.Initialise();
             if (pauseController != null) pauseController.Initialise();
             if (muteButton != null) muteButton.Initialise();
-            if (touchDPad != null) touchDPad.Initialise();
             ConnectSoundEffects();
             ScoreManager.OnGameWon += WinGame;
             EnemyContact.PlayerCaught += LoseGame;
