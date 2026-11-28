@@ -1,8 +1,12 @@
+using System.Collections.Generic;
 using GameAudio;
 using GameStates;
 using GridSystem;
 using GridSystem.GridItems;
+using GridSystem.Transport;
+using GridSystem.Transport.Logic;
 using Movement;
+using PowerUps;
 using UnityEngine;
 using UserInterface;
 using Visuals;
@@ -22,21 +26,24 @@ namespace Core
         [SerializeField] private SoundEffects soundEffects;
         [SerializeField] private MuteButton muteButton;
         [SerializeField] private TouchDPad touchDPad;
+        [SerializeField] private FadeFromBlack fadeFromBlack;
         private bool gameOver;
 
         /// <summary>
-        /// Initialises the game systems in dependency order (laying out the grid before characters snap onto it), then starts the presentation layer.
+        /// Blacks out the screen to fade in from, initialises the game systems in dependency order (laying out the grid before characters snap onto it), then starts the presentation layer.
         /// </summary>
         private void Start()
         {
+            if (fadeFromBlack != null) fadeFromBlack.Play();
             var pellets = FindObjectsByType<Pellet>(FindObjectsSortMode.None);
             GridManager.Instance.Initialise();
             Canvas.ForceUpdateCanvases();
-            MovementManager.Instance.Initialise();
+            MovementManager.Instance.Initialise(BuildTransportLinks(GridManager.Instance.gridItems), GridManager.Instance);
             PelletManager.Instance.Initialise(pellets);
             ScoreManager.Instance.Initialise();
             MovePickupsToTheirLayer(pellets);
-            ConnectCharacterAnimators();
+            var characterAnimators = ConnectCharacterAnimators();
+            if (PowerMode.Instance != null) PowerMode.Instance.Initialise(characterAnimators);
             if (pelletTwinkle != null) pelletTwinkle.Initialise(pellets);
             if (gameCompleteDialog != null) gameCompleteDialog.Initialise();
             if (gameOverDialog != null) gameOverDialog.Initialise();
@@ -96,6 +103,23 @@ namespace Core
         }
 
         /// <summary>
+        /// Links the tile of every transport pad to its partner pad's tile, warning about any pad that cannot be linked.
+        /// </summary>
+        private static TransportLinks BuildTransportLinks(IEnumerable<GridItem> tiles)
+        {
+            var links = new TransportLinks();
+            foreach (var tile in tiles)
+            {
+                var pad = tile.GetComponentInChildren<TransportPad>(true);
+                if (pad == null) continue;
+                var partnerTile = pad.Partner != null ? pad.Partner.GetComponentInParent<GridItem>() : null;
+                if (partnerTile != null && links.TryLink(tile.Cell, partnerTile.Cell)) continue;
+                Debug.LogWarning($"The transport pad on tile {tile.Cell} has no partner it can link to, so it does nothing.", pad);
+            }
+            return links;
+        }
+
+        /// <summary>
         /// Moves pellets and bonus items from their maze cells onto their own canvas layer, keeping their positions, so changes to them don't rebuild the static maze.
         /// </summary>
         private void MovePickupsToTheirLayer(Pellet[] pellets)
@@ -106,17 +130,20 @@ namespace Core
         }
 
         /// <summary>
-        /// Makes each character's animator face the way that character moves.
+        /// Makes each character's animator face the way that character moves, and returns those animators.
         /// </summary>
-        private static void ConnectCharacterAnimators()
+        private static List<CharacterAnimator> ConnectCharacterAnimators()
         {
+            var characterAnimators = new List<CharacterAnimator>();
             foreach (var movingObject in MovementManager.Instance.MovingObjects)
             {
                 if (movingObject.transform.TryGetComponent(out CharacterAnimator characterAnimator))
                 {
                     characterAnimator.Follow(movingObject);
+                    characterAnimators.Add(characterAnimator);
                 }
             }
+            return characterAnimators;
         }
     }
 }

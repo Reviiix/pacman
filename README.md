@@ -10,14 +10,22 @@ MovementManager moves the player and enemies every frame. Each MovingObject adva
 Game over
 Each enemy has a small trigger collider (EnemyContact); when one touches the player the game ends with a GAME OVER, tap to retry dialog, which reloads the level.
 
+Transport tiles
+A TransportPad prefab (or its TransportPad_Gold variant, for a second pair) placed as the first child of a grid tile turns that tile into a transport tile; set each pad's Partner to the other pad of its pair. At start-up ProjectInitializer links them (TransportLinks, plain C# in GridSystem.Transport.Logic) and hands the links to the player's movement: arriving on a pad's tile from another tile moves the player onto its partner's tile, still heading the same way. Enemies walk over pads. In ClassicPacMan the pair sits at the two ends of the side corridor, (1,10) and (15,10). The linking rules are unit tested in Assets/Tests/EditMode (Window > General > Test Runner, or `unity command test run --mode editor`).
+Power pellets
+The four corner pellets are power pellets (the PowerPellet prefab, a Pellet variant). Eating one starts PowerMode (in GRP_GameManagers) for 5 seconds: the player and enemies swap colours (each CharacterAnimator's powered frames) and an enemy that touches the player is defeated instead. A defeated enemy leaves the board and MovementManager brings it back on its start tile 5 seconds later. The looks flash for the last second, then return to normal. The durations are on PowerMode and MovementManager.
+
 Visuals
-The pixel-art presentation (integer canvas scaling, autotiled walls, sprite flipbooks, pickup effects and CRT overlays) lives in Assets/Scripts/Visuals. The art source, toolchain and style guide are in Tools/PixelArt.
+The pixel-art presentation (integer canvas scaling, autotiled walls, sprite flipbooks, pickup effects, CRT overlays and the stepped fade from black when a level starts) lives in Assets/Scripts/Visuals. The art source, toolchain and style guide are in Tools/PixelArt.
 
 Audio
-Sound effects are original chiptune sounds synthesised by Tools/Audio (see its README) into Assets/Audio/SFX. SoundEffects in Assets/Scripts/Audio plays them from the pellet, pickup, pause and win events and the level start.
+Sound effects are original chiptune sounds synthesised by Tools/Audio (see its README) into Assets/Audio/SFX. SoundEffects in Assets/Scripts/Audio plays them from the pellet, pickup, power-mode start and end, pause and win events and the level start.
 
 Project Initialiser
 Handles the order of game initialisation. Allows for better debugging of race conditions by giving granular control over order or initialisation. Also gives an easy way to inject dependencies.
+
+# Coding standards
+Every change follows the Unity coding standards in the unity-coding-standards submodule (Reviiix/unity-coding-standards). After cloning, fetch it with `git submodule update --init`. The target platform is WebGL (see Web build). Older code predates some of the rules (it uses Singleton<T> instances rather than a service locator); it is brought in line when it is changed for other reasons.
 
 # Abstractions
 Singleton
