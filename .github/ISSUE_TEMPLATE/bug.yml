@@ -1,0 +1,43 @@
+name: Bug
+description: Something doesn't work or looks wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+      placeholder: Tapping the D-pad's up arm on my phone doesn't turn the player; it should turn up at the next junction.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest way to see it. Say if it only happens sometimes.
+      placeholder: |
+        1. Open the Pac-Man page on the portfolio and press Play
+        2. Eat a power pellet, then touch an enemy before it runs out
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - Portfolio site, desktop browser
+        - Portfolio site, phone or tablet
+        - Web build opened on its own
+        - Unity Editor (Play mode)
+        - Not sure
+  - type: input
+    id: device
+    attributes:
+      label: Device, browser or screen size
+      placeholder: iPhone 15, Safari 18, held upright / Chrome on a 2560×1440 monitor
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, video or log
+      description: Paste or drag them in; the browser console or the Editor log helps with errors.
