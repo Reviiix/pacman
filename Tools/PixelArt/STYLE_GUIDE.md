@@ -261,8 +261,8 @@ Draw order, back to front:
 9. HUD
 10. Scanlines
 
-Debug target markers sit above the enemies and show whenever `ProjectSettings.DebugSettings.DebugEnemyTargets` is on (it
-is a compile-time setting, so turn it off before shipping). The look must also hold with no vignette; it does, and the
+The LEON scene has no debug target markers. Where a scene has them, they sit above the enemies and show whenever
+`ProjectSettings.DebugSettings.DebugEnemyTargets` is on (a compile-time setting, so turn it off before shipping). The look must also hold with no vignette; it does, and the
 vignette only deepens the corners.
 
 ## 11. Animation timings
@@ -298,8 +298,9 @@ moves an unrounded logical position and draws the character at it rounded to who
   `Assets/Prefabs/FX/FX_SugarBurst` and `FX_PointsPopup`, and the existing
   `Pellet` and `BonusPickUp` (all level pellets are instances).
 - **Image colours:** every art Image is white (no tint).
-- **Debug targets:** `SeekerEnemyTarget` (Chase, `#ff5cc8`) and `CutOffEnemyTarget` (`#ff8a1f`) use `debug_target` tinted
-  with their enemy's colour. A Scared enemy, if added back, needs its own (`#ff3b3b`); Random has no target.
+- **Debug targets:** none in the LEON scene. To show where an enemy is heading, add an Image using `debug_target`, tinted
+  with the enemy's colour (Chase `#ff5cc8`, CutOff `#ff8a1f`, Scared `#ff3b3b`), and set it as that enemy's `targetDebug`
+  on MovementManager. Random has no target.
 - **`MazeSkin`** (`Assets/Art/MazeSkin.asset`): layout `Blob47`, `wallTiles` = `walls_0` … `walls_46` in order (use the
   **Fill Wall Tiles From Sheet** context menu after changing `walls.png`), `wallTint` white, `corridorColor` transparent,
   `treatOutsideAsWall` true. `GridManager` applies it at start-up; its **Apply Maze Skin** context menu previews it in edit
@@ -368,7 +369,7 @@ are unchanged from the previous look, so every Unity reference survives a copy-o
 | `pickup_key.png` | 16x16 | 1 | single | `bonusPickUpSprites[7]` | Drawn |
 | `walls.png` | 752x16 | 47 | `walls_0..46` | `MazeSkin.wallTiles` (Blob47) | Generated |
 | `fx_sugar_burst.png` | 32x16 | 2 | `fx_sugar_burst_0..1` | `PickupEffects` burst frames (`FX_SugarBurst` prefab) | Drawn |
-| `debug_target.png` | 16x16 | 1 | single | The three `*EnemyTarget` markers, tinted per enemy | Drawn |
+| `debug_target.png` | 16x16 | 1 | single | Optional `*EnemyTarget` markers, tinted per enemy (none in the LEON scene) | Drawn |
 | `ui_sound.png` | 32x16 | 2 | `ui_sound_0..1` | `UI_MuteButton` icon: speaker with waves (sound on) / with an X (muted) | Drawn |
 | `ui_dpad.png` | 64x16 | 4 | `ui_dpad_0..3` | `UI_TouchDPad`: button, pressed button, centre hub, white arrow (rotated per arm; the buttons are never rotated so their light stays top-left) | Drawn |
 | Scanline overlay tile | 1 x scale | – | – | `ScanlineOverlay` (generated at runtime, darkness 0.15) | No file needed |
@@ -437,7 +438,8 @@ and `review/metrics.txt`.
 
 - **HUD font:** the project TTF's outlines are not on an exact pixel grid, so some HUD and popup glyph edges are slightly
   soft. A true bitmap pixel font (with a raster, point-filtered TMP atlas) would make them fully crisp.
-- **Debug markers:** shown whenever `ProjectSettings.DebugSettings.DebugEnemyTargets` is on, including in release builds.
+- **Debug markers:** where a scene has them, shown whenever `ProjectSettings.DebugSettings.DebugEnemyTargets` is on,
+  including in release builds (the LEON scene has none).
 - **Spawn:** Chase, CutOff and Random start on the same tile and travel together for the first few seconds, so their balls
   overlap until their targets diverge; their different colours and bands keep the clump legible.
 - **Atlas:** none yet (see section 12).
