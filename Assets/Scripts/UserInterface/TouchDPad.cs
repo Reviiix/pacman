@@ -6,12 +6,15 @@ using UnityEngine.UI;
 namespace UserInterface
 {
     /// <summary>
-    /// An on-screen D-pad for touch screens, drawn faintly over the game: press or slide a thumb over it to steer. It shows only where touch input exists and scales in whole pixel-art steps to at most 45% of the screen's shorter side, so each arm suits a thumb.
+    /// An on-screen D-pad for touch screens: press or slide a thumb over it to steer. It shows only where touch input exists. On a wide screen it is drawn faintly over the game's corner, scaled in whole pixel-art steps to at most 45% of the screen's shorter side; on a tall one the screen layout puts it, more solid, in the space below the maze.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class TouchDPad : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
     {
-        private const float ArtSize = 48f;
+        /// <summary>
+        /// The D-pad art's width and height at 1x, in art pixels.
+        /// </summary>
+        public const float ArtSize = 48f;
         [SerializeField] private Image upButton;
         [SerializeField] private Image downButton;
         [SerializeField] private Image leftButton;
@@ -23,46 +26,78 @@ namespace UserInterface
         [SerializeField] private bool showWithoutTouch;
         [SerializeField] [Range(0f, 1f)] private float idleOpacity = 0.3f;
         [SerializeField] [Range(0f, 1f)] private float heldOpacity = 0.6f;
+        [SerializeField] [Tooltip("How solid the D-pad is at rest when it sits below the maze on a tall screen, where it covers nothing.")] [Range(0f, 1f)]
+        private float belowMazeIdleOpacity = 0.8f;
+        [SerializeField] [Tooltip("How solid the D-pad is while held when it sits below the maze on a tall screen.")] [Range(0f, 1f)]
+        private float belowMazeHeldOpacity = 1f;
         private CanvasGroup group;
         private RectTransform rect;
-        private Canvas rootCanvas;
         private Image pressedButton;
         private MovementManager.Direction? heldDirection;
-        private Vector2Int sizedForScreen;
-        private float sizedForCanvasScale;
+        private Vector2 cornerAnchorMin;
+        private Vector2 cornerAnchorMax;
+        private Vector2 cornerPivot;
+        private Vector2 cornerPosition;
+        private float restingOpacity;
+        private float pressedOpacity;
 
         /// <summary>
-        /// Shows the D-pad only on touch devices (or when forced for testing), faint so the game shows through, and sizes it for the screen.
+        /// Whether the D-pad is shown, which it is only where touch input exists (or when forced for testing).
+        /// </summary>
+        public bool IsShown => gameObject.activeSelf;
+
+        /// <summary>
+        /// Shows the D-pad only on touch devices (or when forced for testing) and remembers its corner placement; the screen layout then places it.
         /// </summary>
         public void Initialise()
         {
             rect = (RectTransform)transform;
             group = GetComponent<CanvasGroup>();
-            group.alpha = idleOpacity;
-            rootCanvas = GetComponentInParent<Canvas>().rootCanvas;
+            cornerAnchorMin = rect.anchorMin;
+            cornerAnchorMax = rect.anchorMax;
+            cornerPivot = rect.pivot;
+            cornerPosition = rect.anchoredPosition;
+            SetOpacities(idleOpacity, heldOpacity);
             gameObject.SetActive(showWithoutTouch || TouchScreen.IsAvailable);
-            ApplyScale();
         }
 
         /// <summary>
-        /// Resizes the D-pad when the screen or the canvas scale changes, such as on rotation or entering full screen.
+        /// Puts the D-pad faintly over the game's corner, scaled by the whole number that brings it closest to its share of the screen at the given canvas scale, at least 1x.
         /// </summary>
-        private void Update()
+        public void PlaceInCorner(float canvasScale)
         {
-            if (rootCanvas == null) return;
-            if (sizedForScreen.x != Screen.width || sizedForScreen.y != Screen.height || !Mathf.Approximately(sizedForCanvasScale, rootCanvas.scaleFactor)) ApplyScale();
-        }
-
-        /// <summary>
-        /// Scales the 48 px D-pad by the whole number that brings it closest to its share of the screen without exceeding it, at least 1x.
-        /// </summary>
-        private void ApplyScale()
-        {
-            sizedForScreen = new Vector2Int(Screen.width, Screen.height);
-            sizedForCanvasScale = rootCanvas.scaleFactor;
+            rect.anchorMin = cornerAnchorMin;
+            rect.anchorMax = cornerAnchorMax;
+            rect.pivot = cornerPivot;
+            rect.anchoredPosition = cornerPosition;
             var target = screenFraction * Mathf.Min(Screen.width, Screen.height);
-            var steps = Mathf.Max(1, Mathf.FloorToInt(target / (ArtSize * Mathf.Max(0.01f, sizedForCanvasScale))));
+            var steps = Mathf.Max(1, Mathf.FloorToInt(target / (ArtSize * Mathf.Max(0.01f, canvasScale))));
             rect.localScale = new Vector3(steps, steps, 1f);
+            SetOpacities(idleOpacity, heldOpacity);
+        }
+
+        /// <summary>
+        /// Puts the D-pad's centre at a point below the maze, given in art pixels from the screen's centre, at a whole-number size and more solid, since it covers nothing there.
+        /// </summary>
+        public void PlaceBelowMaze(Vector2 centre, int steps)
+        {
+            var middle = new Vector2(0.5f, 0.5f);
+            rect.anchorMin = middle;
+            rect.anchorMax = middle;
+            rect.pivot = middle;
+            rect.anchoredPosition = centre;
+            rect.localScale = new Vector3(steps, steps, 1f);
+            SetOpacities(belowMazeIdleOpacity, belowMazeHeldOpacity);
+        }
+
+        /// <summary>
+        /// Sets how solid the D-pad is at rest and while held, and shows whichever applies now.
+        /// </summary>
+        private void SetOpacities(float resting, float pressed)
+        {
+            restingOpacity = resting;
+            pressedOpacity = pressed;
+            group.alpha = heldDirection.HasValue ? pressedOpacity : restingOpacity;
         }
 
         /// <summary>
@@ -70,7 +105,7 @@ namespace UserInterface
         /// </summary>
         public void OnPointerDown(PointerEventData eventData)
         {
-            group.alpha = heldOpacity;
+            group.alpha = pressedOpacity;
             Steer(eventData);
         }
 
@@ -89,7 +124,7 @@ namespace UserInterface
         {
             heldDirection = null;
             Highlight(null);
-            group.alpha = idleOpacity;
+            group.alpha = restingOpacity;
         }
 
         /// <summary>

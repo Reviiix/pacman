@@ -27,7 +27,6 @@ namespace GridSystem.GridItems
         /// </summary>
         private void PelletHit()
         {
-            LogManager.Log("Pellet Hit");
             ScoreManager.Instance.IncrementPelletsHit();
             Eaten?.Invoke(transform.position);
             Destroy(gameObject);
