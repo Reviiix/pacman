@@ -1995,9 +1995,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ecf67cd1c2c640399e570c77638ec63, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Visuals.PixelPerfectCanvasScaler
-  referenceSize: {x: 288, y: 392}
-  minimumScale: 1
-  content: {fileID: 894218052}
 --- !u!1 &1296566805
 GameObject:
   m_ObjectHideFlags: 0
@@ -2353,6 +2350,7 @@ MonoBehaviour:
   muteButton: {fileID: 4337288411760035442}
   touchDPad: {fileID: 6690758352999961042}
   fadeFromBlack: {fileID: 8678957271393685717}
+  screenLayout: {fileID: 1563316933}
 --- !u!1 &1563316928
 GameObject:
   m_ObjectHideFlags: 0
@@ -2365,6 +2363,7 @@ GameObject:
   - component: {fileID: 1563316930}
   - component: {fileID: 1563316929}
   - component: {fileID: 1563316932}
+  - component: {fileID: 1563316933}
   m_Layer: 5
   m_Name: GRP_UserInterface
   m_TagString: Untagged
@@ -2456,9 +2455,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ecf67cd1c2c640399e570c77638ec63, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Visuals.PixelPerfectCanvasScaler
-  referenceSize: {x: 288, y: 392}
-  minimumScale: 1
-  content: {fileID: 313266690}
+--- !u!114 &1563316933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1563316928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cac1ffa37b04e4fbb801a88992fdb615, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Visuals.ScreenLayoutController
+  canvasScalers:
+  - {fileID: 1279535319}
+  - {fileID: 1563316932}
+  blockGroups:
+  - {fileID: 894218052}
+  - {fileID: 313266690}
+  blockCentredPanels:
+  - {fileID: 8673671950395354265}
+  - {fileID: 7489643340928877002}
+  - {fileID: 8560050395575272670}
+  touchDPad: {fileID: 6690758352999961042}
+  landscapeReference: {x: 288, y: 392}
+  portraitBlock: {x: 288, y: 392}
+  controlsWidthShare: 0.5
+  isWholeNumberScaleInPortrait: 0
 --- !u!1 &1594547973
 GameObject:
   m_ObjectHideFlags: 0

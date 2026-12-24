@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Leon.unity
+    guid: b50463ec48d84546afbab426648b3beb
+  - enabled: 1
     path: Assets/Scenes/Pacman.unity
     guid: 7d76e9ae7c1034daf930b81ce51a4e47
   - enabled: 0

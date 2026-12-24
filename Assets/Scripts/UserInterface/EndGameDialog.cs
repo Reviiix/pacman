@@ -14,15 +14,18 @@ namespace UserInterface
         [SerializeField] private Button restartButton;
         [SerializeField] private GameObject restartPrompt;
         [SerializeField] [Min(0.05f)] private float promptBlinkSeconds = 0.5f;
+        [SerializeField] [Tooltip("An email link inside this dialog to set up at start-up, if it has one.")]
+        private LinkButton emailLink;
         private WaitForSeconds blinkWait;
 
         /// <summary>
-        /// Hides the dialog and connects its restart button.
+        /// Hides the dialog, connects its restart button and sets up its email link, if any.
         /// </summary>
         public void Initialise()
         {
             blinkWait = new WaitForSeconds(promptBlinkSeconds);
             restartButton.onClick.AddListener(Restart);
+            if (emailLink != null) emailLink.Initialise();
             gameObject.SetActive(false);
         }
 
