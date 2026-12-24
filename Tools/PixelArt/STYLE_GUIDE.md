@@ -2,7 +2,8 @@
 
 An early-1980s arcade cabinet screen in blue. Solid cobalt bars, bevelled from the top-left with an ice edge, an azure band
 and a navy shade, sit on a calm near-black night. Small white-core pellets glow azure, and the score bar is ice and white.
-A green rolling ball collects the pellets while four balls, pink, orange, red and light red, chase it. Every sprite is drawn
+A green rolling ball collects the pellets while two balls, pink and orange, chase it (red and light red balls are drawn too,
+for levels that use them). Every sprite is drawn
 like a hardware sprite: no outlines and at most three colours per ball. Every shape and colour is original.
 
 This guide describes the art and how it is wired into Unity. The source of truth is `art.txt`; everything else is generated
@@ -14,8 +15,8 @@ from it. The generated files below are not committed: run `sh tools/regenerate.s
 | `spec.json` | Built from `art.txt` (`node tools/build.js art.txt spec.json`) |
 | `out/*.png` (generated) | Production PNG strips (frames left to right) and `walls.png` (47-tile autotile sheet) |
 | `contact_sheet.png` (generated) | Every frame at 6x with a 2x copy (the real in-game size), all 47 wall tiles with indices, palette |
-| `mockup.png` / `mockup_alt_frames.png` (generated) | The real level at 3x, frame 0 and frame 1 of every animated sprite |
-| `review/canvas_576x784_x2.png` (generated) | The real WebGL canvas (288x392 reference at 2x, 8 px margins) |
+| `mockup.png` / `mockup_alt_frames.png` (generated) | The earlier 17x22 level at 3x, frame 0 and frame 1 of every animated sprite |
+| `review/canvas_576x784_x2.png` (generated) | The earlier 17x22 level on its 288x392 canvas at 2x, 8 px margins (an art check; the game is now 512x288) |
 | `review/stress_walls_x2.png` (generated) | Wall stress test: pillars, checkerboards, rings, masses, crosses, concave corners |
 | `review/metrics.txt` (generated) | Contrast, CIEDE2000 and colour-blind separation between actors, ghost-colour echo check |
 | `tools/` | Node toolchain with no dependencies (see [Art pipeline](#14-art-pipeline)) |
@@ -24,8 +25,9 @@ from it. The generated files below are not committed: run `sh tools/regenerate.s
 
 ## 1. Ground rules
 
-- **Grid:** every sprite frame is 16x16 art pixels, one maze cell. The level is 17x22 cells (272x352). The canvas reference is
-  288x392, shown at whole-number scales only (2x on the 576x784 WebGL canvas).
+- **Grid:** every sprite frame is 16x16 art pixels, one maze cell. The level is LEON, 31x16 cells (496x256). The canvas
+  reference is 512x288 (16:9), shown at whole-number scales only (2x on the 1024x576 WebGL canvas). The mockups and
+  `review/canvas_576x784_x2.png` still show the earlier 17x22 level on its 288x392 canvas; they check the art, not the layout.
 - **Pixels:** palette colours only, all fully opaque. No anti-aliasing, no dithering, no semi-transparent pixels. Alpha
   fades happen in code (FX), never in the art.
 - **No outlines:** every character and pickup is a flat, solid silhouette with no ink outline, like a hardware sprite. Ink
@@ -83,8 +85,8 @@ updating this table and re-running `tools/check.js`.
 
 - **Background and corridors:** one flat colour, `N #060a1c`, over the whole screen, with no corridor texture or tint.
   Pellets and characters always sit on the darkest, calmest value.
-- **Canvas (288x392 reference):** 8 px margin at the top, then the 272x24 HUD band, then the 272x352 maze, then an 8 px
-  margin at the bottom. The left and right margins are 8 px each, all in `N`.
+- **Canvas (512x288 reference):** 8 px margin at the top, then the 496x24 HUD band, then the 496x256 maze, flush with the
+  bottom. The left and right margins are 8 px each, all in `N`.
 - **Unity:** set the camera clear colour to `#060a1c`, and set `MazeSkin.corridorColor` to fully transparent so the
   background shows through.
 
@@ -155,6 +157,8 @@ Run `sh tools/regenerate.sh`, then open `contact_sheet.png` to see all 47 number
 
 Every enemy is a 14 px ball of the same build as the player's, in its own colour, with a darker band. Each has side, up and down strips, all 4 frames at 0.15 s, mirrored for Left like the player.
 
+The LEON level uses Chase and CutOff only; the Scared and Random balls and prefabs stay available.
+
 | Behaviour (code) | Files | Body | Band |
 |---|---|---|---|
 | **Chase**: heads straight for the player | `enemy_chase.png`, `_up`, `_down` | `I` pink | `Z` deep pink |
@@ -214,7 +218,7 @@ colour an enemy hue (`V`, `G`, `M`, `T`).
 
 `tools/regenerate.sh` writes a mockup of the HUD to `out/hud.png`.
 
-- **Layout:** a 272x24 band at the top of the canvas, on the same `N` background, with no panel or frame. The content is
+- **Layout:** a 496x24 band at the top of the canvas, on the same `N` background, with no panel or frame. The content is
   centred as one group: twinkle, 8 px gap, `SCORE`, 8 px gap, six digits, 8 px gap, twinkle.
 - **Label `SCORE`:** ice `L #b8e4ff`, drop shadow deep blue `D #2756d8` (3.2:1 against the background, so the shadow shows).
 - **Score:** six digits, zero-padded, white `W #ffffff`, drop shadow azure `S #4378f0`. Digits sit in 7 px monospace
@@ -239,8 +243,7 @@ All effects are sprites or text, with no shaders, post-processing or particles.
 | Pellet burst (pellet eaten) | `fx_sugar_burst.png`, 2 frames, both centred on the pellet's 4x4 footprint (rows and columns 6-9): a rounded 4x4 white core, the twinkle's shape, with 8 ice rays (four 2 px bars and four diagonal sparks, 6x6 in all), then a pinwheel of 8 azure sparks with 90-degree symmetry (10x10) round a 2x2 ice centre. Frame 0 shows for 0.06 s and frame 1 for 0.09 s, while alpha fades from 1 to 0 over the 0.15 s. `PickupEffects` pools instances of the `FX_SugarBurst` prefab |
 | Bonus pickup | The same burst on the pickup's cell, plus a `+NN` popup (the `FX_PointsPopup` prefab, pooled): the TTF in `W #ffffff` with a 1 px `S #4378f0` shadow, rising 8 art px a whole pixel at a time over 0.6 s and fading over the last 0.2 s |
 | Scanlines | `ScanlineOverlay` on `FX_Scanlines`, darkness **0.15**. It darkens the bottom screen row of every art pixel (phased to the centre-anchored art grid) and hides itself at 1x |
-| Vignette | `VignetteOverlay` on `FX_Vignette`: alpha **0.25** of `K #020410` at the corners, smoothstep from 45% of the half-diagonal outwards, over the maze rect (272x352) only. The 68x88 gradient is generated at runtime (bilinear), never a PNG under `Assets/Art/Sprites`, where the importer would point-filter it and the gradient would band |
-| Fade from black (level start) | `FadeFromBlack` on `FX_FadeFromBlack` (prefab, last child of `GRP_UserInterface`, own canvas at sorting order 100 so it covers the HUD and dialogs): fully black for **0.15 s**, then opacity steps down in **8** even steps over **0.8 s**, like a console palette fade, and the object switches off. Real time, so it finishes even if the game starts paused; never blocks input. The Image is saved disabled so the scene stays visible in edit mode |
+| Vignette | `VignetteOverlay` on `FX_Vignette`: alpha **0.25** of `K #020410` at the corners, smoothstep from 45% of the half-diagonal outwards, over the maze rect (496x256) only. The 68x88 gradient is generated at runtime (bilinear), never a PNG under `Assets/Art/Sprites`, where the importer would point-filter it and the gradient would band |
 
 Both overlay RawImages are saved fully transparent; each component turns its RawImage on once it has generated its texture,
 so the scene stays visible in edit mode.
@@ -258,8 +261,8 @@ Draw order, back to front:
 9. HUD
 10. Scanlines
 
-Debug target markers sit above the enemies and show whenever `ProjectSettings.DebugSettings.DebugEnemyTargets` is on (it
-is a compile-time setting, so turn it off before shipping). The look must also hold with no vignette; it does, and the
+The LEON scene has no debug target markers. Where a scene has them, they sit above the enemies and show whenever
+`ProjectSettings.DebugSettings.DebugEnemyTargets` is on (a compile-time setting, so turn it off before shipping). The look must also hold with no vignette; it does, and the
 vignette only deepens the corners.
 
 ## 11. Animation timings
@@ -282,7 +285,7 @@ moves an unrounded logical position and draws the character at it rounded to who
   mipmaps, no compression, 16 pixels per unit and FullRect, raises Max Size on every import to the next power of two above
   the largest side (at least 32: 1024 for `walls.png`, 32 for everything else), and slices strips whose width is a whole
   multiple of their height into `<file>_<n>`, keeping sprite IDs when a strip is re-sliced.
-- **Scaling and layout:** `PixelPerfectCanvasScaler` on both canvases picks the largest whole-number scale for the 288x392
+- **Scaling and layout:** `PixelPerfectCanvasScaler` on both canvases picks the largest whole-number scale for the 512x288
   reference. Grid cells are fixed 16x16 (the layout groups do not size cells from their content).
 - **Canvases:**
   - `GRP_Grid`: nested canvas for the static maze.
@@ -295,8 +298,9 @@ moves an unrounded logical position and draws the character at it rounded to who
   `Assets/Prefabs/FX/FX_SugarBurst` and `FX_PointsPopup`, and the existing
   `Pellet` and `BonusPickUp` (all level pellets are instances).
 - **Image colours:** every art Image is white (no tint).
-- **Debug targets:** `SeekerEnemyTarget` (Chase, `#ff5cc8`), `CutOffEnemyTarget` (`#ff8a1f`) and `ScaredEnemyTarget`
-  (`#ff3b3b`) use `debug_target` tinted with their enemy's colour. Random has no target.
+- **Debug targets:** none in the LEON scene. To show where an enemy is heading, add an Image using `debug_target`, tinted
+  with the enemy's colour (Chase `#ff5cc8`, CutOff `#ff8a1f`, Scared `#ff3b3b`), and set it as that enemy's `targetDebug`
+  on MovementManager. Random has no target.
 - **`MazeSkin`** (`Assets/Art/MazeSkin.asset`): layout `Blob47`, `wallTiles` = `walls_0` … `walls_46` in order (use the
   **Fill Wall Tiles From Sheet** context menu after changing `walls.png`), `wallTint` white, `corridorColor` transparent,
   `treatOutsideAsWall` true. `GridManager` applies it at start-up; its **Apply Maze Skin** context menu previews it in edit
@@ -365,7 +369,7 @@ are unchanged from the previous look, so every Unity reference survives a copy-o
 | `pickup_key.png` | 16x16 | 1 | single | `bonusPickUpSprites[7]` | Drawn |
 | `walls.png` | 752x16 | 47 | `walls_0..46` | `MazeSkin.wallTiles` (Blob47) | Generated |
 | `fx_sugar_burst.png` | 32x16 | 2 | `fx_sugar_burst_0..1` | `PickupEffects` burst frames (`FX_SugarBurst` prefab) | Drawn |
-| `debug_target.png` | 16x16 | 1 | single | The three `*EnemyTarget` markers, tinted per enemy | Drawn |
+| `debug_target.png` | 16x16 | 1 | single | Optional `*EnemyTarget` markers, tinted per enemy (none in the LEON scene) | Drawn |
 | `ui_sound.png` | 32x16 | 2 | `ui_sound_0..1` | `UI_MuteButton` icon: speaker with waves (sound on) / with an X (muted) | Drawn |
 | `ui_dpad.png` | 64x16 | 4 | `ui_dpad_0..3` | `UI_TouchDPad`: button, pressed button, centre hub, white arrow (rotated per arm; the buttons are never rotated so their light stays top-left) | Drawn |
 | Scanline overlay tile | 1 x scale | – | – | `ScanlineOverlay` (generated at runtime, darkness 0.15) | No file needed |
@@ -434,7 +438,8 @@ and `review/metrics.txt`.
 
 - **HUD font:** the project TTF's outlines are not on an exact pixel grid, so some HUD and popup glyph edges are slightly
   soft. A true bitmap pixel font (with a raster, point-filtered TMP atlas) would make them fully crisp.
-- **Debug markers:** shown whenever `ProjectSettings.DebugSettings.DebugEnemyTargets` is on, including in release builds.
+- **Debug markers:** where a scene has them, shown whenever `ProjectSettings.DebugSettings.DebugEnemyTargets` is on,
+  including in release builds (the LEON scene has none).
 - **Spawn:** Chase, CutOff and Random start on the same tile and travel together for the first few seconds, so their balls
   overlap until their targets diverge; their different colours and bands keep the clump legible.
 - **Atlas:** none yet (see section 12).

@@ -4,7 +4,9 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "GridSystem.Transport.Logic"
+        "GridSystem.Transport.Logic",
+        "UserInterface.Logic",
+        "Visuals.Logic"
     ],
     "includePlatforms": [
         "Editor"
